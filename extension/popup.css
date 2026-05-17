@@ -1,0 +1,112 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+header {
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  padding: 10px 14px;
+}
+
+.logo { font-weight: 700; font-size: 15px; color: #818cf8; }
+
+main { padding: 14px; }
+
+.loading { color: #64748b; text-align: center; padding: 20px 0; }
+
+.url-box {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #94a3b8;
+  word-break: break-all;
+  margin-bottom: 12px;
+}
+
+.verdict-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.score {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+.badge-benign     { background: #064e3b; color: #6ee7b7; }
+.badge-suspicious { background: #78350f; color: #fcd34d; }
+.badge-malicious  { background: #7f1d1d; color: #fca5a5; }
+.badge-unknown    { background: #1e293b; color: #94a3b8; }
+
+.score-benign     { color: #10b981; }
+.score-suspicious { color: #f59e0b; }
+.score-malicious  { color: #ef4444; }
+.score-unknown    { color: #6b7280; }
+
+.reasons { margin-bottom: 12px; }
+.reasons p {
+  color: #64748b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+.reasons ul { list-style: none; }
+.reasons li {
+  color: #cbd5e1;
+  font-size: 12px;
+  padding: 2px 0;
+}
+.reasons li::before { content: '• '; color: #475569; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+button {
+  flex: 1;
+  padding: 7px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-rescan {
+  background: #334155;
+  color: #e2e8f0;
+}
+.btn-rescan:hover { background: #475569; }
+
+.btn-report {
+  background: #4f46e5;
+  color: #fff;
+}
+.btn-report:hover { background: #6366f1; }
+
+.error-msg { color: #f87171; font-size: 12px; padding: 8px 0; }

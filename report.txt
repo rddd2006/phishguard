@@ -1,0 +1,168 @@
+PhishGuard Report
+
+1. Project Overview
+PhishGuard is an ML-powered phishing URL detection system with cyber threat intelligence integration. The system is designed to detect suspicious and malicious URLs in real time by combining a trained machine learning classifier with supporting enrichment such as URL reputation, DNS, WHOIS, and typosquatting analysis.
+
+2. Architecture
+The project follows a multi-component architecture:
+
+- Chrome Extension:
+  Captures the active URL from the browser and sends it to the backend for scanning.
+
+- FastAPI Backend:
+  Main orchestration layer responsible for URL normalization, feature extraction, model inference, CTI enrichment, DNS/WHOIS lookups, typosquatting checks, risk scoring, persistence, and report generation.
+
+- Shared Core Library (`phishguard_core`):
+  Contains reusable logic used by both training and inference:
+  - URL normalization
+  - lexical feature extraction
+  - entropy calculation
+  - typosquatting detection
+
+- ML Artifacts:
+  Trained model is stored as a serialized `joblib` artifact and loaded by the backend at startup.
+
+- SQLite Database:
+  Stores scan history, enrichment data, and generated reports.
+
+- React Dashboard:
+  Displays scan history, risk distribution, detailed scan reports, and export options for analysts.
+
+3. Methodology
+The system uses a hybrid phishing-detection methodology:
+
+- Step 1: URL Normalization
+  Input URLs are normalized to a consistent representation. This includes scheme normalization, decoding, hostname parsing, and structural cleanup.
+
+- Step 2: Lexical Feature Extraction
+  The model uses 34 URL-based features, including:
+  - URL length
+  - hostname length
+  - path length
+  - query length
+  - count of dots, hyphens, underscores, slashes, digits, `@`, `%`, `?`, `=`, `&`
+  - digit ratio
+  - letter ratio
+  - special character ratio
+  - hostname entropy
+  - HTTP/HTTPS flags
+  - IP-hostname usage
+  - port usage
+  - subdomain depth
+  - TLD length
+  - path depth
+  - query parameter count
+  - punycode and URL encoding signals
+  - suspicious keyword count
+  - URL shortener detection
+  - brand token detection
+
+- Step 3: Machine Learning Classification
+  Three models were trained and compared:
+  - Logistic Regression
+  - Random Forest
+  - XGBoost
+
+  The best model is selected using F1-score on a held-out test split.
+
+- Step 4: Threat Intelligence and Forensics
+  After ML scoring, the backend can enrich the scan with:
+  - URLhaus reputation lookup
+  - VirusTotal lookup
+  - DNS records
+  - WHOIS domain registration details
+  - typosquatting analysis against known brands
+
+- Step 5: Risk Scoring
+  ML score and CTI signals are combined into a final 0-100 risk score and mapped to a verdict:
+  - 0-39: benign
+  - 40-69: suspicious
+  - 70-100: malicious
+
+4. ML Pipeline
+The training pipeline implemented in `ml/train.py` performs the following:
+
+- Load phishing and legitimate datasets
+- Parse common raw dataset formats automatically
+- Normalize and clean URLs
+- Remove duplicates and null rows
+- Balance phishing and legitimate samples by downsampling to the minority class
+- Extract the 34 shared lexical/structural features
+- Split data using stratified train/test split (80/20)
+- Train candidate models
+- Evaluate each model using accuracy, precision, recall, F1-score, ROC-AUC, and confusion matrix
+- Save the best model and metadata into `backend/app/artifacts/`
+
+5. Dataset Details
+Training for this run used the following real datasets copied into `data/raw/`:
+
+- Phishing dataset:
+  `verified_online.csv`
+  Source type: verified phishing URLs
+
+- Legitimate dataset:
+  `top-1m.csv/top-1m.csv`
+  Source type: Tranco-style top legitimate domains
+
+Processing details:
+- Balanced dataset size: 120,354 URLs
+- Phishing samples: 60,177
+- Legitimate samples: 60,177
+- Training split: 96,283
+- Test split: 24,071
+
+6. Model Comparison
+Measured results from the actual trained pipeline:
+
+- Logistic Regression
+  - Accuracy: 0.8828
+  - Precision: 0.8651
+  - Recall: 0.9069
+  - F1-score: 0.8855
+  - ROC-AUC: 0.9451
+  - Training time: 3.26 s
+
+- Random Forest
+  - Accuracy: 0.9659
+  - Precision: 0.9652
+  - Recall: 0.9668
+  - F1-score: 0.9660
+  - ROC-AUC: 0.9924
+  - Training time: 9.87 s
+
+- XGBoost
+  - Accuracy: 0.9708
+  - Precision: 0.9690
+  - Recall: 0.9727
+  - F1-score: 0.9708
+  - ROC-AUC: 0.9962
+  - Training time: 1.98 s
+
+7. Final Selected Model
+Selected model: XGBoost
+
+Reason:
+XGBoost achieved the best overall F1-score while also delivering the highest ROC-AUC among the evaluated models.
+
+Final metrics of selected pipeline:
+- Accuracy: 97.08%
+- Precision: 96.90%
+- Recall: 97.27%
+- F1-score: 97.08%
+- ROC-AUC: 99.62%
+
+Confusion matrix:
+- True negatives: 11,662
+- False positives: 374
+- False negatives: 329
+- True positives: 11,706
+
+8. Output Artifacts
+The ML pipeline generates the following artifacts:
+- `backend/app/artifacts/phishguard_model.joblib`
+- `backend/app/artifacts/feature_columns.json`
+- `backend/app/artifacts/metrics.json`
+- `backend/app/artifacts/model_card.md`
+
+9. Conclusion
+PhishGuard uses a realistic hybrid pipeline that combines machine learning with cyber threat intelligence enrichment. The final trained XGBoost model achieved strong held-out performance on a balanced phishing vs legitimate dataset and is integrated into a full stack system consisting of a FastAPI backend, React analyst dashboard, and browser extension.
